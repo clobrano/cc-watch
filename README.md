@@ -30,6 +30,26 @@ lets you jump straight to the one that needs you.
   │ ╰──────────────────────────────────────────────────────────────────╯
 ```
 
+## Quick start
+
+[Install it](#install), then give the dashboard a key in your `~/.tmux.conf`, in
+a popup floating over whatever you are working on:
+
+```tmux
+# cc-watch: it needs a display-popup, otherwise it loses focus and can't be closed quickly
+bind-key c display-popup  -E -y 10% -w 80% -h 80% "cc-watch"
+```
+
+Reload it (`tmux source-file ~/.tmux.conf`), and from then on `prefix c` gives
+you the overview from anywhere, with no command to type and nothing to rearrange:
+pick an agent and press `↵` to switch to it underneath, then `q` to close the
+popup and carry on there. In a pane of its own instead, the dashboard would be
+left behind by the switch, out of focus, and take a trip back to close.
+
+This replaces tmux's own `prefix c` (new window); pick another key if you use that
+one. `display-popup` needs tmux 3.2 or newer. To see the agents without opening
+anything, add the [status line strip](#tmux-status-bar) too.
+
 ## How it works
 
 Every 2 seconds the cc-watch daemon (see [Daemon mode](#daemon-mode)) runs `tmux list-panes -a` to enumerate every pane in
@@ -218,7 +238,9 @@ full pane anyway, so long session names, like whole ticket titles, are given roo
 Attaching adapts to where you are running from:
 
 - **Inside tmux**, it uses `tmux switch-client`, so the jump is instant and
-  `cc-watch` keeps running in the pane you left.
+  `cc-watch` keeps running in the pane you left. In a popup (see
+  [Quick start](#quick-start)) it stays open on top of the agent you jumped to,
+  and `q` closes it.
 - **Outside tmux**, it suspends the TUI, runs `tmux attach-session`, and resumes
   the dashboard once you detach.
 
